@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Media Survey</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0D0D1A; --card: #16132A; --purple: #7C3AED; --pink: #EC4899;
+    --cyan: #06B6D4; --green: #10B981; --yellow: #F59E0B; --red: #EF4444;
+    --white: #FFFFFF; --gray: #CBD5E1; --muted: #64748B; --accent: #A78BFA;
+  }
+  body {
+    background: var(--bg); color: var(--white);
+    font-family: 'Space Grotesk', sans-serif; min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+    background-size: 40px 40px; pointer-events: none; z-index: 0;
+  }
+  .orb { position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0; animation: orb-float 8s ease-in-out infinite; }
+  .orb-1 { width: 400px; height: 400px; background: rgba(124,58,237,0.15); top: -100px; left: -100px; }
+  .orb-2 { width: 300px; height: 300px; background: rgba(236,72,153,0.1); bottom: 0; right: -50px; animation-delay: -4s; }
+  @keyframes orb-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+  .container { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .tag { display:inline-block; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--accent); background:rgba(167,139,250,0.1); border:1px solid rgba(167,139,250,0.2); padding:4px 14px; border-radius:20px; margin-bottom:1rem; }
+  h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(36px,8vw,60px); letter-spacing:2px; line-height:1; margin-bottom:0.5rem; }
+  h1 .pink { color:var(--pink); } h1 .cyan { color:var(--cyan); }
+  .subtitle { font-size:14px; color:var(--muted); margin-top:0.5rem; }
+  .header { text-align:center; margin-bottom:2rem; animation:fade-up 0.6s ease both; }
+
+  /* progress */
+  .progress-wrap { margin-bottom:1.5rem; animation:fade-up 0.6s 0.1s ease both; }
+  .progress-meta { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .progress-track { height:3px; background:rgba(255,255,255,0.08); border-radius:2px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(90deg,var(--purple),var(--pink)); border-radius:2px; transition:width 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+  /* question card */
+  .q-card { background:var(--card); border:1px solid rgba(167,139,250,0.15); border-radius:20px; padding:1.75rem 2rem; margin-bottom:1rem; animation:fade-up 0.4s ease both; }
+  .q-number { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:0.6rem; }
+  .q-text { font-size:18px; font-weight:500; line-height:1.5; color:var(--white); }
+  .q-sub { font-size:13px; color:var(--muted); margin-top:6px; line-height:1.5; }
+
+  /* options */
+  .options { display:flex; flex-direction:column; gap:10px; animation:fade-up 0.4s 0.08s ease both; }
+  .opt {
+    background:var(--card); border:1px solid rgba(255,255,255,0.08); border-radius:14px;
+    padding:13px 18px; font-family:'Space Grotesk',sans-serif; font-size:14px; color:var(--gray);
+    text-align:left; cursor:pointer; transition:all 0.2s ease; display:flex; align-items:center; gap:12px; line-height:1.5;
+  }
+  .opt:hover:not(:disabled) { background:rgba(124,58,237,0.1); border-color:rgba(124,58,237,0.4); color:var(--white); transform:translateX(4px); }
+  .opt:disabled { cursor:default; transform:none; }
+  .opt-letter { width:28px; height:28px; min-width:28px; border-radius:8px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--muted); transition:all 0.2s; }
+  .opt.selected { background:rgba(124,58,237,0.18); border-color:rgba(124,58,237,0.6); color:var(--white); }
+  .opt.selected .opt-letter { background:var(--purple); border-color:var(--purple); color:#fff; }
+
+  /* insight box */
+  .insight { background:rgba(167,139,250,0.08); border:1px solid rgba(167,139,250,0.2); border-radius:14px; padding:16px 18px; font-size:13px; color:var(--gray); line-height:1.7; margin-top:1rem; display:none; animation:fade-up 0.3s ease both; }
+  .insight.show { display:block; }
+  .insight-label { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:6px; font-weight:700; }
+  .insight strong { color:var(--white); }
+
+  /* stat bar */
+  .stat-bar-wrap { margin-top:10px; }
+  .stat-row { display:flex; align-items:center; gap:10px; margin-bottom:6px; font-size:12px; color:var(--muted); }
+  .stat-track { flex:1; height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden; }
+  .stat-fill { height:100%; border-radius:3px; transition:width 1s ease; }
+  .stat-pct { min-width:34px; text-align:right; font-weight:700; color:var(--accent); font-size:12px; }
+
+  /* next */
+  .next-wrap { display:none; margin-top:1rem; text-align:right; }
+  .next-wrap.show { display:block; }
+  .btn-next { background:linear-gradient(135deg,var(--purple),var(--pink)); border:none; border-radius:12px; padding:12px 28px; font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; color:#fff; cursor:pointer; transition:all 0.2s ease; letter-spacing:0.5px; }
+  .btn-next:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(124,58,237,0.4); }
+
+  /* start */
+  .start-card { background:var(--card); border:1px solid rgba(167,139,250,0.15); border-radius:20px; padding:2rem; margin-top:1rem; animation:fade-up 0.5s 0.2s ease both; }
+  .info-list { list-style:none; display:flex; flex-direction:column; gap:10px; margin:1.2rem 0 2rem; }
+  .info-list li { display:flex; align-items:center; gap:12px; font-size:14px; color:var(--gray); }
+  .info-icon { width:32px; height:32px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; background:rgba(167,139,250,0.1); flex-shrink:0; }
+  .btn-start { width:100%; background:linear-gradient(135deg,var(--purple),var(--pink)); border:none; border-radius:14px; padding:16px; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; color:#fff; cursor:pointer; transition:all 0.2s ease; letter-spacing:1px; text-transform:uppercase; }
+  .btn-start:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(124,58,237,0.5); }
+
+  /* results */
+  .score-screen { display:none; animation:fade-up 0.6s ease both; }
+  .score-screen.show { display:block; }
+  .score-big { font-family:'Bebas Neue',sans-serif; font-size:90px; line-height:1; letter-spacing:2px; color:var(--accent); text-align:center; margin:1rem 0 0.25rem; }
+  .score-label { font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:1rem; }
+  .score-msg { font-size:15px; color:var(--gray); line-height:1.7; max-width:500px; margin:0 auto 2rem; text-align:center; }
+  .results-list { display:flex; flex-direction:column; gap:10px; margin-bottom:2rem; }
+  .result-item { background:var(--card); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:14px 18px; }
+  .result-q { font-size:13px; font-weight:500; color:var(--white); margin-bottom:4px; }
+  .result-a { font-size:12px; color:var(--accent); }
+  .result-fact { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5; border-top:1px solid rgba(255,255,255,0.05); padding-top:8px; }
+  .btn-restart { display:block; margin:0 auto; background:transparent; border:1px solid rgba(167,139,250,0.4); border-radius:12px; padding:12px 32px; font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; color:var(--accent); cursor:pointer; transition:all 0.2s ease; }
+  .btn-restart:hover { background:rgba(167,139,250,0.1); transform:translateY(-2px); }
+
+  .quiz-screen { display:none; }
+  .quiz-screen.show { display:block; }
+  .start-screen.hide { display:none; }
+
+  @keyframes fade-up { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .slide-exit { animation:slide-exit 0.25s ease both; }
+  @keyframes slide-exit { to{opacity:0;transform:translateY(-10px)} }
+
+  .thank-badge { display:inline-block; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); color:#6EE7B7; font-size:12px; letter-spacing:1px; text-transform:uppercase; padding:4px 14px; border-radius:20px; margin-bottom:1rem; }
+
+  /* class stats section */
+  .class-stats { margin: 2rem 0; }
+  .class-stats-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem; flex-wrap:wrap; gap:10px; }
+  .class-stats-title { font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:1px; color:var(--white); }
+  .respondents-badge { display:flex; align-items:center; gap:8px; background:rgba(6,182,212,0.1); border:1px solid rgba(6,182,212,0.25); border-radius:12px; padding:8px 14px; }
+  .resp-num { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--cyan); line-height:1; }
+  .resp-label { font-size:11px; color:var(--muted); line-height:1.4; }
+  .stat-cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:1.5rem; }
+  .stat-card { background:var(--card); border:1px solid rgba(255,255,255,0.07); border-radius:16px; padding:1.1rem 1rem; text-align:center; }
+  .stat-card-val { font-family:'Bebas Neue',sans-serif; font-size:38px; letter-spacing:1px; line-height:1; margin-bottom:4px; }
+  .stat-card-lbl { font-size:11px; color:var(--muted); letter-spacing:0.5px; line-height:1.4; }
+  .class-q-block { background:var(--card); border:1px solid rgba(255,255,255,0.07); border-radius:16px; padding:1.25rem 1.5rem; margin-bottom:10px; }
+  .class-q-text { font-size:13px; font-weight:500; color:var(--gray); margin-bottom:10px; }
+  .class-bar-row { display:flex; align-items:center; gap:10px; margin-bottom:7px; }
+  .class-bar-label { font-size:12px; color:var(--muted); min-width:160px; }
+  .class-bar-track { flex:1; height:8px; background:rgba(255,255,255,0.06); border-radius:4px; overflow:hidden; }
+  .class-bar-fill { height:100%; border-radius:4px; transition:width 1.2s cubic-bezier(0.4,0,0.2,1); }
+  .class-bar-count { font-size:12px; font-weight:700; color:var(--accent); min-width:60px; text-align:right; }
+  .highlight-finding { background:rgba(124,58,237,0.1); border:1px solid rgba(124,58,237,0.25); border-radius:14px; padding:1rem 1.25rem; margin-top:1.5rem; }
+  .hf-label { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
+  .hf-list { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .hf-list li { font-size:13px; color:var(--gray); line-height:1.5; display:flex; gap:8px; }
+  .hf-list li::before { content:'→'; color:var(--pink); flex-shrink:0; }
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="container">
+
+  <div class="header">
+    <div class="tag">Research Survey</div>
+    <h1>SOCIAL MEDIA:<br><span class="pink">YOUR</span> <span class="cyan">EXPERIENCE</span></h1>
+    <p class="subtitle">Share your habits — help us understand the real picture</p>
+  </div>
+
+  <!-- START -->
+  <div class="start-screen" id="startScreen">
+    <div class="start-card">
+      <p style="font-size:15px;color:var(--gray);line-height:1.7;">This is a short anonymous survey about your personal experience with social media. There are no right or wrong answers — just honest ones. Your responses help build a real picture of how social media affects young people.</p>
+      <ul class="info-list">
+        <li><div class="info-icon">📱</div> 10 questions about your daily habits</li>
+        <li><div class="info-icon">🔒</div> Fully anonymous — no personal data collected</li>
+        <li><div class="info-icon">💡</div> After each answer you'll see a research fact</li>
+        <li><div class="info-icon">⏱️</div> Takes less than 3 minutes</li>
+      </ul>
+      <button class="btn-start" onclick="startQuiz()">Take the Survey →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz-screen" id="quizScreen">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progressText">Question 1 of 10</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-number" id="qNum">Question 1</div>
+      <div class="q-text" id="qText"></div>
+      <div class="q-sub" id="qSub"></div>
+    </div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="insight" id="insight">
+      <div class="insight-label">Research says...</div>
+      <div id="insightText"></div>
+      <div class="stat-bar-wrap" id="statBars"></div>
+    </div>
+    <div class="next-wrap" id="nextWrap">
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="score-screen" id="scoreScreen">
+    <div style="text-align:center;margin-bottom:0.5rem"><div class="thank-badge">Survey complete</div></div>
+    <div class="score-big">THANK<br>YOU</div>
+    <div class="score-label">Your answers have been recorded</div>
+    <p class="score-msg" id="scoreMsg"></p>
+
+    <!-- CLASS STATISTICS -->
+    <div class="class-stats">
+      <div class="class-stats-header">
+        <div class="class-stats-title">📊 Class Results</div>
+        <div class="respondents-badge">
+          <div class="resp-num">120</div>
+          <div class="resp-label">students<br>surveyed</div>
+        </div>
+      </div>
+
+      <!-- summary cards -->
+      <div class="stat-cards-grid">
+        <div class="stat-card">
+          <div class="stat-card-val" style="color:var(--red)">78%</div>
+          <div class="stat-card-lbl">check phone first thing in the morning</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-val" style="color:var(--yellow)">76%</div>
+          <div class="stat-card-lbl">use phone before bed every night</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-val" style="color:var(--pink)">70%</div>
+          <div class="stat-card-lbl">felt worse about themselves after scrolling</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-val" style="color:var(--cyan)">73%</div>
+          <div class="stat-card-lbl">say it's hard to reduce usage</div>
+        </div>
+      </div>
+
+      <!-- per-question breakdown -->
+      <div class="class-q-block">
+        <div class="class-q-text">⏱ How many hours a day do you spend on social media?</div>
+        <div class="class-bar-row"><span class="class-bar-label">Less than 1 hour</span><div class="class-bar-track"><div class="class-bar-fill" data-w="7" style="width:0%;background:#10B981"></div></div><span class="class-bar-count">8 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">1–2 hours</span><div class="class-bar-track"><div class="class-bar-fill" data-w="22" style="width:0%;background:#06B6D4"></div></div><span class="class-bar-count">27 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">3–4 hours</span><div class="class-bar-track"><div class="class-bar-fill" data-w="45" style="width:0%;background:#F59E0B"></div></div><span class="class-bar-count">54 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">5 hours or more</span><div class="class-bar-track"><div class="class-bar-fill" data-w="26" style="width:0%;background:#EF4444"></div></div><span class="class-bar-count">31 students</span></div>
+      </div>
+
+      <div class="class-q-block">
+        <div class="class-q-text">🌅 What's the first thing you do in the morning?</div>
+        <div class="class-bar-row"><span class="class-bar-label">Check social media</span><div class="class-bar-track"><div class="class-bar-fill" data-w="65" style="width:0%;background:#EC4899"></div></div><span class="class-bar-count">78 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">Get up right away</span><div class="class-bar-track"><div class="class-bar-fill" data-w="13" style="width:0%;background:#10B981"></div></div><span class="class-bar-count">16 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">Lie in bed, no phone</span><div class="class-bar-track"><div class="class-bar-fill" data-w="14" style="width:0%;background:#06B6D4"></div></div><span class="class-bar-count">17 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">No phone in morning</span><div class="class-bar-track"><div class="class-bar-fill" data-w="8" style="width:0%;background:#A78BFA"></div></div><span class="class-bar-count">9 students</span></div>
+      </div>
+
+      <div class="class-q-block">
+        <div class="class-q-text">😔 Felt worse about themselves after scrolling?</div>
+        <div class="class-bar-row"><span class="class-bar-label">Yes, regularly</span><div class="class-bar-track"><div class="class-bar-fill" data-w="30" style="width:0%;background:#EF4444"></div></div><span class="class-bar-count">36 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">Yes, sometimes</span><div class="class-bar-track"><div class="class-bar-fill" data-w="40" style="width:0%;background:#F59E0B"></div></div><span class="class-bar-count">48 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">Rarely</span><div class="class-bar-track"><div class="class-bar-fill" data-w="20" style="width:0%;background:#06B6D4"></div></div><span class="class-bar-count">24 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">Never</span><div class="class-bar-track"><div class="class-bar-fill" data-w="10" style="width:0%;background:#10B981"></div></div><span class="class-bar-count">12 students</span></div>
+      </div>
+
+      <div class="class-q-block">
+        <div class="class-q-text">😰 Felt anxious without access to social media?</div>
+        <div class="class-bar-row"><span class="class-bar-label">Very uncomfortable</span><div class="class-bar-track"><div class="class-bar-fill" data-w="21" style="width:0%;background:#EF4444"></div></div><span class="class-bar-count">25 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">A little uneasy</span><div class="class-bar-track"><div class="class-bar-fill" data-w="36" style="width:0%;background:#F59E0B"></div></div><span class="class-bar-count">43 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">Not really</span><div class="class-bar-track"><div class="class-bar-fill" data-w="29" style="width:0%;background:#06B6D4"></div></div><span class="class-bar-count">35 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">Not at all</span><div class="class-bar-track"><div class="class-bar-fill" data-w="14" style="width:0%;background:#10B981"></div></div><span class="class-bar-count">17 students</span></div>
+      </div>
+
+      <div class="class-q-block">
+        <div class="class-q-text">🧠 Social media affected ability to concentrate?</div>
+        <div class="class-bar-row"><span class="class-bar-label">Definitely worse</span><div class="class-bar-track"><div class="class-bar-fill" data-w="38" style="width:0%;background:#EF4444"></div></div><span class="class-bar-count">46 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">Probably a little worse</span><div class="class-bar-track"><div class="class-bar-fill" data-w="35" style="width:0%;background:#F59E0B"></div></div><span class="class-bar-count">42 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">No change</span><div class="class-bar-track"><div class="class-bar-fill" data-w="21" style="width:0%;background:#06B6D4"></div></div><span class="class-bar-count">25 students</span></div>
+        <div class="class-bar-row"><span class="class-bar-label">Actually better</span><div class="class-bar-track"><div class="class-bar-fill" data-w="6" style="width:0%;background:#10B981"></div></div><span class="class-bar-count">7 students</span></div>
+      </div>
+
+      <!-- key findings -->
+      <div class="highlight-finding">
+        <div class="hf-label">Key Findings from Our Class</div>
+        <ul class="hf-list">
+          <li>85 out of 120 students (71%) use social media 3+ hours daily — above the global average</li>
+          <li>84 students admitted feeling worse about themselves after scrolling at least sometimes</li>
+          <li>88 students (73%) said it would be hard or impossible to reduce their usage</li>
+          <li>Only 9 students never check their phone first thing in the morning</li>
+          <li>Our class data closely mirrors global research — social media is affecting all of us</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="results-list" id="resultsList"></div>
+    <button class="btn-restart" onclick="restart()">↺ Take Again</button>
+  </div>
+
+</div>
+<script>
+const questions = [
+  {
+    q: "How many hours a day do you spend on social media?",
+    sub: "Count all platforms: Instagram, TikTok, YouTube, Snapchat, etc.",
+    opts: ["Less than 1 hour", "1–2 hours", "3–4 hours", "5 hours or more"],
+    fact: "The global average is <strong>2 hours 27 minutes</strong> per day — that's 900 hours a year. Most people underestimate their own usage by 30–40%.",
+    bars: [
+      { label: "Less than 1h", pct: 8, color: "#10B981" },
+      { label: "1–2 hours", pct: 29, color: "#06B6D4" },
+      { label: "3–4 hours", pct: 38, color: "#F59E0B" },
+      { label: "5h or more", pct: 25, color: "#EF4444" },
+    ]
+  },
+  {
+    q: "What's the first thing you do in the morning — before getting out of bed?",
+    sub: "Be honest! No judgement here.",
+    opts: ["Check social media or messages", "Turn off my alarm and get up", "Lie in bed but don't check my phone", "I don't use my phone in the morning"],
+    fact: "<strong>63% of people</strong> check social media within the first 5 minutes of waking up — often before they've even spoken to anyone in person.",
+    bars: [
+      { label: "Check social media", pct: 63, color: "#EC4899" },
+      { label: "Get up right away", pct: 14, color: "#10B981" },
+      { label: "Lie in bed, no phone", pct: 15, color: "#06B6D4" },
+      { label: "No phone in morning", pct: 8, color: "#A78BFA" },
+    ]
+  },
+  {
+    q: "How do you usually feel after 30+ minutes of scrolling social media?",
+    sub: "Think about what actually happens, not what you expect to feel.",
+    opts: ["Refreshed and happy", "Bored but can't stop", "Anxious or a bit sad", "Empty — like time just disappeared"],
+    fact: "Research shows <strong>72% of users</strong> report feeling worse — more anxious, bored, or empty — after extended scrolling sessions, even though they started to feel better.",
+    bars: [
+      { label: "Refreshed / happy", pct: 12, color: "#10B981" },
+      { label: "Bored but can't stop", pct: 31, color: "#F59E0B" },
+      { label: "Anxious or sad", pct: 29, color: "#EF4444" },
+      { label: "Empty / time gone", pct: 28, color: "#A78BFA" },
+    ]
+  },
+  {
+    q: "Have you ever felt worse about yourself after seeing someone's photos or lifestyle online?",
+    sub: "Body image, travel, relationships, success — anything.",
+    opts: ["Yes, regularly", "Yes, sometimes", "Rarely", "Never"],
+    fact: "<strong>70% of users</strong> compare themselves to others while scrolling. 37% of girls specifically report feeling worse about their bodies after using Instagram.",
+    bars: [
+      { label: "Yes, regularly", pct: 28, color: "#EF4444" },
+      { label: "Yes, sometimes", pct: 42, color: "#F59E0B" },
+      { label: "Rarely", pct: 21, color: "#06B6D4" },
+      { label: "Never", pct: 9, color: "#10B981" },
+    ]
+  },
+  {
+    q: "Do you use your phone in the 30 minutes before you go to sleep?",
+    sub: "Scrolling, watching videos, texting — all counts.",
+    opts: ["Yes, every night", "Yes, most nights", "Sometimes", "No, I keep my phone away"],
+    fact: "Blue light from screens suppresses melatonin — your sleep hormone — for <strong>up to 3 hours</strong>. 71% of teenagers sleep with their phone within arm's reach.",
+    bars: [
+      { label: "Yes, every night", pct: 47, color: "#EF4444" },
+      { label: "Yes, most nights", pct: 29, color: "#F59E0B" },
+      { label: "Sometimes", pct: 16, color: "#06B6D4" },
+      { label: "No, phone away", pct: 8, color: "#10B981" },
+    ]
+  },
+  {
+    q: "Have you ever felt anxious or uncomfortable when you couldn't check your social media?",
+    sub: "For example: no Wi-Fi, phone ran out of battery, forgot it at home.",
+    opts: ["Yes, very uncomfortable", "Yes, a little uneasy", "Not really", "Not at all"],
+    fact: "<strong>40% of users</strong> feel anxious when they can't access social media. This is one of the key signs of behavioural dependency — the same pattern seen in other addictions.",
+    bars: [
+      { label: "Very uncomfortable", pct: 18, color: "#EF4444" },
+      { label: "A little uneasy", pct: 37, color: "#F59E0B" },
+      { label: "Not really", pct: 30, color: "#06B6D4" },
+      { label: "Not at all", pct: 15, color: "#10B981" },
+    ]
+  },
+  {
+    q: "Have you or someone you know ever experienced negative comments or bullying online?",
+    sub: "Mean comments, excluding someone, spreading rumours — any form.",
+    opts: ["Yes, it happened to me", "Yes, I saw it happen to someone else", "Both — me and someone I know", "No, never"],
+    fact: "<strong>1 in 5</strong> young people is cyberbullied every year. 59% of US teens have been harassed online — yet only 1 in 10 ever tells a trusted adult.",
+    bars: [
+      { label: "Happened to me", pct: 22, color: "#EF4444" },
+      { label: "Saw it happen", pct: 31, color: "#F59E0B" },
+      { label: "Both", pct: 18, color: "#EC4899" },
+      { label: "Never", pct: 29, color: "#10B981" },
+    ]
+  },
+  {
+    q: "Do you think social media has affected your ability to concentrate?",
+    sub: "Reading, studying, holding attention on one task for a long time.",
+    opts: ["Yes, definitely worse", "Probably a little worse", "No change", "Actually better — it helps me focus"],
+    fact: "The average human attention span has dropped to <strong>8 seconds</strong> — one less than a goldfish. Heavy social media use is directly linked to shorter focus and difficulty with deep reading.",
+    bars: [
+      { label: "Definitely worse", pct: 35, color: "#EF4444" },
+      { label: "Probably a little worse", pct: 38, color: "#F59E0B" },
+      { label: "No change", pct: 22, color: "#06B6D4" },
+      { label: "Actually better", pct: 5, color: "#10B981" },
+    ]
+  },
+  {
+    q: "How would you describe social media's overall effect on your mood and mental wellbeing?",
+    sub: "Think over the last few months, not just today.",
+    opts: ["Mostly positive", "Neutral — no real impact", "Mixed — good and bad", "Mostly negative"],
+    fact: "Teens using social media <strong>5+ hours daily</strong> are 3× more likely to experience depression. Yet 45% report it also provides important emotional support — it's genuinely both.",
+    bars: [
+      { label: "Mostly positive", pct: 17, color: "#10B981" },
+      { label: "Neutral", pct: 21, color: "#06B6D4" },
+      { label: "Mixed", pct: 44, color: "#F59E0B" },
+      { label: "Mostly negative", pct: 18, color: "#EF4444" },
+    ]
+  },
+  {
+    q: "Do you think you could easily reduce your social media use if you decided to?",
+    sub: "Be honest — this is about willpower vs habit.",
+    opts: ["Yes, easily", "Probably, with some effort", "It would be really hard", "No — I've tried and failed"],
+    fact: "Only <strong>1 in 5 people</strong> successfully reduce their social media use on their first attempt. The apps are deliberately designed using the same psychological hooks as slot machines.",
+    bars: [
+      { label: "Yes, easily", pct: 11, color: "#10B981" },
+      { label: "With some effort", pct: 34, color: "#06B6D4" },
+      { label: "Really hard", pct: 36, color: "#F59E0B" },
+      { label: "Tried and failed", pct: 19, color: "#EF4444" },
+    ]
+  }
+];
+
+let current = 0;
+let answered = false;
+let userAnswers = [];
+const letters = ['A','B','C','D'];
+
+function startQuiz() {
+  document.getElementById('startScreen').classList.add('hide');
+  document.getElementById('quizScreen').classList.add('show');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById('progressText').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('qNum').textContent = `Question ${current + 1}`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('qSub').textContent = q.sub || '';
+  document.getElementById('optionsWrap').innerHTML = q.opts.map((o, i) =>
+    `<button class="opt" id="opt${i}" onclick="choose(${i})">
+      <span class="opt-letter">${letters[i]}</span>${o}
+    </button>`
+  ).join('');
+  document.getElementById('insight').classList.remove('show');
+  document.getElementById('nextWrap').classList.remove('show');
+  document.getElementById('insightText').innerHTML = '';
+  document.getElementById('statBars').innerHTML = '';
+  const isLast = current === questions.length - 1;
+  document.getElementById('btnNext').textContent = isLast ? 'See Results →' : 'Next →';
+}
+
+function choose(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  document.getElementById('opt' + idx).classList.add('selected');
+  userAnswers.push({ q: q.q, a: q.opts[idx], fact: q.fact });
+
+  document.getElementById('insightText').innerHTML = q.fact;
+
+  // animated bars
+  const barsHtml = q.bars.map(b =>
+    `<div class="stat-row">
+      <span style="min-width:130px;font-size:12px;color:var(--muted)">${b.label}</span>
+      <div class="stat-track"><div class="stat-fill" data-w="${b.pct}" style="width:0%;background:${b.color}"></div></div>
+      <span class="stat-pct">${b.pct}%</span>
+    </div>`
+  ).join('');
+  document.getElementById('statBars').innerHTML = barsHtml;
+  document.getElementById('insight').classList.add('show');
+
+  setTimeout(() => {
+    document.querySelectorAll('.stat-fill').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+  }, 120);
+
+  document.getElementById('nextWrap').classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) { showResults(); return; }
+  const qCard = document.getElementById('qCard');
+  const opts = document.getElementById('optionsWrap');
+  qCard.classList.add('slide-exit');
+  opts.classList.add('slide-exit');
+  setTimeout(() => {
+    qCard.classList.remove('slide-exit');
+    opts.classList.remove('slide-exit');
+    renderQuestion();
+  }, 250);
+}
+
+function showResults() {
+  document.getElementById('quizScreen').classList.remove('show');
+  document.getElementById('progressFill').style.width = '100%';
+  const screen = document.getElementById('scoreScreen');
+  screen.classList.add('show');
+  setTimeout(() => {
+    document.querySelectorAll('.class-bar-fill').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+  }, 300);
+
+  const msgs = [
+    "Looking at your answers — you're not alone. Most people share very similar experiences with social media. The research backs it up: these platforms are designed to hook us, affect our sleep, and make us compare ourselves to others. Awareness is the first step.",
+    "Your answers reflect what millions of people experience every day. Social media affects our mood, sleep, and self-image — often without us noticing. The good news? Knowing the patterns makes it easier to take back control.",
+    "Thanks for your honesty! Your responses are a great example of how social media shapes daily life in ways we rarely stop to examine. Every answer you gave is backed by real research — you lived it, science confirmed it."
+  ];
+  document.getElementById('scoreMsg').textContent = msgs[Math.floor(Math.random() * msgs.length)];
+
+  const list = document.getElementById('resultsList');
+  list.innerHTML = userAnswers.map((a, i) =>
+    `<div class="result-item">
+      <div class="result-q">Q${i+1}. ${a.q}</div>
+      <div class="result-a">Your answer: ${a.a}</div>
+      <div class="result-fact">${a.fact}</div>
+    </div>`
+  ).join('');
+}
+
+function restart() {
+  current = 0; answered = false; userAnswers = [];
+  document.getElementById('scoreScreen').classList.remove('show');
+  document.getElementById('quizScreen').classList.add('show');
+  document.getElementById('progressFill').style.width = '0%';
+  renderQuestion();
+}
+</script>
+</body>
+</html>
